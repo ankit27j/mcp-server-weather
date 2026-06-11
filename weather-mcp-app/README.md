@@ -149,10 +149,21 @@ User → React Frontend → Anthropic Claude API
 ## Troubleshooting
 
 ### Import Errors in Python
-If you see import errors, make sure you've installed the Python dependencies:
+If you see import errors, the Python dependencies may not be installed for the correct Python version. Run the setup script:
 ```bash
-cd mcp-server
-pip3 install -r requirements.txt
+./run.sh setup
+```
+
+Or manually install using the virtual environment (if using the script):
+```bash
+source .venv/bin/activate
+pip install -r mcp-server/requirements.txt
+```
+
+### Externally Managed Python (macOS/Homebrew)
+On newer macOS systems with Homebrew Python, you may see an "externally-managed-environment" error. The script automatically creates a virtual environment (`.venv/`) to work around this. If you need to run Python commands manually, activate the virtual environment first:
+```bash
+source .venv/bin/activate
 ```
 
 ### Port Already in Use

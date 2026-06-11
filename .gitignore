@@ -34,7 +34,7 @@ pip-delete-this-directory.txt
 venv/
 ENV/
 env/
-.venv
+.venv/
 
 # Environment Variables
 .env

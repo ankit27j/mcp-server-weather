@@ -72,18 +72,28 @@ else
     exit 1
 fi
 
-# Check pip
-if command -v pip3 &> /dev/null; then
-    PIP_VERSION=$(pip3 --version)
-    print_success "pip found: $PIP_VERSION"
-    PIP_CMD="pip3"
-elif command -v pip &> /dev/null; then
-    PIP_VERSION=$(pip --version)
-    print_success "pip found: $PIP_VERSION"
+# Use the pip that corresponds to the detected Python version
+# This ensures packages are installed for the correct Python
+PIP_CMD="$PYTHON_CMD -m pip"
+PIP_VERSION=$($PIP_CMD --version 2>/dev/null || echo "pip version unknown")
+print_success "pip found: $PIP_VERSION"
+
+# Check if we need to create a virtual environment
+# (needed for externally-managed Python environments like on newer macOS)
+VENV_DIR=".venv"
+USE_VENV=false
+
+# Test if we can install packages directly
+if ! $PIP_CMD install --dry-run pip >/dev/null 2>&1; then
+    print_info "System Python is externally managed. Creating virtual environment..."
+    if [ ! -d "$VENV_DIR" ]; then
+        $PYTHON_CMD -m venv $VENV_DIR
+    fi
+    source "$VENV_DIR/bin/activate"
     PIP_CMD="pip"
-else
-    print_error "pip not found. Please install pip for Python"
-    exit 1
+    PYTHON_CMD="python"
+    USE_VENV=true
+    print_success "Virtual environment created and activated"
 fi
 
 echo ""
